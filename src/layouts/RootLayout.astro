@@ -1,0 +1,79 @@
+---
+import "../styles/global.css";
+
+import { SEO } from "astro-seo";
+
+// Default SEO values (from your “Soul Tattava” data)
+const defaultSEO = {
+  titleDefault: "Soul Tattava | Soulful Yoga in Nagpur",
+  description:
+    "Soul Tattava (formerly Enlighten with Yoga) — Nagpur's community yoga studio led by Dolly Katiyar. Inclusive classes, breathwork & meditation since 2020. Find your balance with us.",
+  keywords:
+    "yoga nagpur, soulful yoga, dolly katiyar, community yoga, pranayama, meditation, inclusive yoga classes, soul tattava, enlighten with yoga, breathwork nagpur",
+  author: "Soul Tattava",
+  image: "/images/og-soul-tattava.jpg",
+  siteName: "Soul Tattava Yoga Studio"
+};
+
+// Accept SEO props in pages to override defaults
+const { title, description, keywords, image, canonical, openGraph, twitter } =
+  Astro.props;
+
+// Compute the SEO config you’ll pass to <SEO>
+const seoConfig = {
+  title: title ?? defaultSEO.titleDefault,
+  titleDefault: defaultSEO.titleDefault,
+  description: description ?? defaultSEO.description,
+  canonical, // if passed, else astro-seo falls back to page URL :contentReference[oaicite:1]{index=1}
+  openGraph: {
+    basic: {
+      title: openGraph?.basic?.title ?? title ?? defaultSEO.titleDefault,
+      type: openGraph?.basic?.type ?? "website",
+      image: openGraph?.basic?.image ?? image ?? defaultSEO.image,
+      url: openGraph?.basic?.url ?? canonical ?? Astro.request.url
+    },
+    optional: {
+      siteName: defaultSEO.siteName,
+      locale: openGraph?.optional?.locale ?? "en_IN",
+      description:
+        openGraph?.optional?.description ??
+        description ??
+        defaultSEO.description
+      // you can also pass localeAlternate, audio, video, etc.
+    }
+  },
+  twitter: {
+    creator: twitter?.creator ?? defaultSEO.author,
+    card: twitter?.card ?? "summary_large_image",
+    title: twitter?.title ?? title ?? defaultSEO.titleDefault,
+    description: twitter?.description ?? description ?? defaultSEO.description,
+    image: twitter?.image ?? image ?? defaultSEO.image,
+    imageAlt: twitter?.imageAlt,
+    site: twitter?.site
+  },
+  extend: {
+    link: [
+      { rel: "icon", href: "/favicon.ico" }
+      // you can add more default <link> tags here
+    ],
+    meta: [
+      { name: "keywords", content: keywords ?? defaultSEO.keywords }
+      // If user passed extra meta via props, you can merge them too
+    ]
+  }
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <SEO {...seoConfig} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
